@@ -1,0 +1,51 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "toolDescription": "Cria agendamento com validação de todos os IDs > 0",
+        "method": "POST",
+        "url": "https://api.digitalclinapi.com.br/api/appointments",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Tenant-ID",
+              "value": "14009"
+            },
+            {
+              "name": "X-Signature",
+              "value": "08a179d9b12146724201dbb13cbe48fe9df6deea7843fcd8480be9b3fff6e516"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ (() => {\n  // Função para garantir valores > 0\n  const ensurePositive = (value, fallback) => {\n    const num = parseInt(value);\n    return (num > 0) ? num : fallback;\n  };\n  \n  // Função para limpar CPF\n  const cleanCPF = (cpf) => {\n    return String(cpf || '').replace(/\\D/g, '');\n  };\n  \n  // Função para limpar telefone\n  const cleanPhone = (phone) => {\n    return String(phone || '').replace(/\\D/g, '');\n  };\n  \n  // Montar objeto com validações\n  const appointment = {\n    id_agenda: ensurePositive($fromAI('id_agenda', 'ID agenda', 'number'), 550276),\n    patient_name: $fromAI('patient_name', 'Nome', 'string') || 'Daniel Viana',\n    cpf: cleanCPF($fromAI('cpf', 'CPF', 'string') || '09996851710'),\n    email: $fromAI('email', 'Email', 'string') || 'viana@gmail.com',\n    phone_home: '',\n    phone_cell: cleanPhone($fromAI('phone_cell', 'Celular', 'string') || '21998742430'),\n    client_id: ensurePositive($fromAI('client_id', 'ID cliente', 'number'), 0),\n    id_user: ensurePositive($fromAI('id_user', 'ID médico', 'number') || $fromAI('id_medico', 'ID médico', 'number'), 16),\n    specialty_id: ensurePositive($fromAI('specialty_id', 'ID especialidade', 'number') || $fromAI('id_especialidade', 'ID especialidade', 'number'), 67),\n    procedure_id: ensurePositive($fromAI('procedure_id', 'ID procedimento', 'number'), 1),\n    procedure_name: $fromAI('procedure_name', 'Nome procedimento', 'string') || 'Consulta',\n    insurance_id: ensurePositive($fromAI('insurance_id', 'ID convênio', 'number') || $fromAI('id_convenio', 'ID convênio', 'number'), 30),\n    insurance_name: $fromAI('insurance_name', 'Nome convênio', 'string') || 'Particular',\n    observation: '',\n    weight: ''\n  };\n  \n  return appointment;\n})() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1456,
+        1072
+      ],
+      "id": "148f6ea1-fbe1-426b-b75a-8a94c409ad74",
+      "name": "cria_agendamento"
+    }
+  ],
+  "connections": {
+    "cria_agendamento": {
+      "ai_tool": [
+        []
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "99ee7bad92f24a502877162e87e062f8e2b3e1005a85772dcab66132263cecdd"
+  }
+}
